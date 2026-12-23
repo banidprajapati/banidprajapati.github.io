@@ -1,0 +1,11 @@
+body { margin: 0; font-family: 'Gabarito Variable', system-ui, sans-serif; }
+
+/* Every page is one screen. Sizes use cqw/cqh, which are % of this box.
+   It only scrolls if the screen is too small to fit the text. */
+.fit { height: 100vh; height: 100dvh; container-type: size; overflow: hidden auto; }
+
+/* Clicking a card grows it into its page (browsers without support just navigate). */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+::view-transition-group(*) { animation-duration: 0.35s; }

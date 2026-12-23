@@ -1,0 +1,65 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { getArt, getProjects } from '../../projects';
+import '../../styles/project.css';
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.map((project, i) => ({
+    params: { id: project.id },
+    props: { project, next: projects[(i + 1) % projects.length] },
+  }));
+}
+
+const { project, next } = Astro.props;
+const { id, data } = project;
+const { Content } = await render(project);
+const Art = getArt(id);
+---
+
+<Base title={`${data.title}, by Banid Prajapati`} description={data.lead} color={data.color}>
+  <div class="fit">
+    <div class="project" style={`background: ${data.color}; view-transition-name: ${id}`}>
+      <nav class="bar" aria-label="Projects">
+        <a href="/">Back to the desk</a>
+        <a href={`/projects/${next.id}/`}>Next: {next.data.title}</a>
+      </nav>
+      <header class="hero">
+        <div class="intro">
+          <h1>{data.title}</h1>
+          <p class="lead">{data.lead}</p>
+        </div>
+        <Art class="big" aria-hidden="true" style={`transform: rotate(${data.tilt}deg)`} />
+      </header>
+      <main class="cols">
+        <section>
+          <h2>Why</h2>
+          <Content />
+        </section>
+        <section>
+          <h2>How it works</h2>
+          <ol>
+            {data.steps.map((step) => <li><strong>{step.name}.</strong> {step.text}</li>)}
+          </ol>
+        </section>
+        {(data.results.length > 0 || data.note) && (
+          <section>
+            <h2>{data.results.length > 0 ? 'How it did' : 'What’s missing'}</h2>
+            {data.results.length > 0 && (
+              <dl class:list={['nums', { four: data.results.length === 4 }]}>
+                {data.results.map((r) => <div><dt>{r.value}</dt><dd>{r.label}</dd></div>)}
+              </dl>
+            )}
+            {data.note && <p class:list={{ note: data.results.length > 0 }}>{data.note}</p>}
+          </section>
+        )}
+      </main>
+      <footer class="meta">
+        <p><strong>Where:</strong> {data.where}</p>
+        <p><strong>Built with:</strong> {data.builtWith}</p>
+        {data.code && <a class="code" href={data.code}>Read the code</a>}
+      </footer>
+    </div>
+  </div>
+</Base>
