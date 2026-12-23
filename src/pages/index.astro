@@ -1,0 +1,57 @@
+---
+import Base from '../layouts/Base.astro';
+import Mark from '../art/mark.svg';
+import { siYoutube } from 'simple-icons';
+import { getArt, getProjects } from '../projects';
+import '../styles/desk.css';
+
+const projects = await getProjects();
+---
+
+<Base
+  title="Banid Prajapati"
+  description="Banid Prajapati teaches computers to look and read. AI and machine learning projects, on one desk."
+  color="#12604A"
+>
+  <div class="fit">
+    <div class="desk">
+      <header class="top">
+        <h1>Banid’s desk.<br />Touch whatever.</h1>
+        <p>I teach computers to look and read. These days I’m at SumX. Click anything to see how it works.</p>
+        <nav class="links" aria-label="Elsewhere">
+          <a href="https://github.com/banidprajapati">GitHub</a>
+          <a href="https://www.linkedin.com/in/banidprajapati/">LinkedIn</a>
+          <a href="https://medium.com/@banidprajapati98">Writing</a>
+          <a class="ask" href="mailto:banidprajapati98@gmail.com" aria-label="Got any questions? Email me">
+            Got any questions?
+            <svg viewBox="0 0 28 20" aria-hidden="true"><path d="M2 10H25M17 2L25 10L17 18" /></svg>
+          </a>
+        </nav>
+      </header>
+      <main class="cards">
+        {projects.map(({ id, data }) => {
+          const Art = getArt(id);
+          return (
+            <a
+              class="card"
+              href={`/projects/${id}/`}
+              style={`--tilt: ${data.tilt}deg; width: min(27cqw, ${data.width}cqh); background: ${data.color}; border-radius: ${data.radius}; view-transition-name: ${id}`}
+            >
+              <Art class="pic" aria-hidden="true" />
+              <h2>{data.title}</h2>
+              <p>{data.tagline}</p>
+            </a>
+          );
+        })}
+        <button class="sticker" type="button" aria-label="Change the desk colour">
+          <Mark aria-hidden="true" />
+        </button>
+      </main>
+      <footer class="foot">
+        <p>Away from the desk, I tinker with models and build cool stuffs.</p>
+        <a class="stream" href="https://www.youtube.com/@banid.8"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={siYoutube.path} /></svg>I also stream on YouTube</a>
+      </footer>
+    </div>
+  </div>
+  <script src="../scripts/desk.js"></script>
+</Base>
